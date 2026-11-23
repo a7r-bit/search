@@ -18,7 +18,6 @@ import { SearchModule } from './modules/search/search.module';
 import { SyncModule } from './modules/sync/sync.module';
 import { TokenModule } from './modules/token/token.module';
 import { UserModule } from './modules/user/user.module';
-import { adminJsImport } from './modules/admin/admin-js.import';
 import { LoggerModule } from './shared/infrastructure/logger/infrastructure/winston/nestjs/logger.module';
 import { ContextModule } from './shared/infrastructure/context/infrastructure/nestjs/contextModule';
 import { HttpInfrastructureModule } from './shared/infrastructure/http/http.module';
@@ -50,7 +49,6 @@ import { USER_PROVIDER } from './shared/domain/interfaces/user-provider.interfac
         ContextModule,
         HttpInfrastructureModule,
         UserProvisioningModule,
-        ...(process.env.ENABLE_ADMIN === 'true' ? [adminJsImport] : []),
     ],
     controllers: [AppController],
     providers: [
