@@ -104,8 +104,13 @@ export class S3Service implements FileStorage {
             this.s3Client.send(new GetObjectCommand({ Bucket: this.bucket, Key: key })),
         ]);
 
+        const body = response.Body;
+        if (!body) {
+            throw new Error(`Empty S3 response body for key: ${key}`);
+        }
+
         return {
-            buffer: Buffer.from(await response.Body?.transformToByteArray()),
+            buffer: Buffer.from(await body.transformToByteArray()),
             contentType: head.ContentType ?? 'application/octet-stream',
         };
     }
@@ -120,7 +125,11 @@ export class S3Service implements FileStorage {
         }
 
         const response = await this.s3Client.send(command);
-        return Buffer.from(await response.Body?.transformToByteArray());
+        const body = response.Body;
+        if (!body) {
+            throw new Error(`Empty S3 response body for key: ${key}`);
+        }
+        return Buffer.from(await body.transformToByteArray());
     }
 
     async deleteFile(key: string): Promise<{ message: string }> {

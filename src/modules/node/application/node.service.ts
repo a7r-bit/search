@@ -40,7 +40,7 @@ export class NodeService {
         return toNodeDto(created);
     }
 
-    async listChildren(query: ListNodesQueryDto, userReq: RequestUser, sort: SortingParam): Promise<TreeItemDto[]> {
+    async listChildren(query: ListNodesQueryDto, userReq: RequestUser, sort?: SortingParam): Promise<TreeItemDto[]> {
         const isOwner = userReq.activeRole === 'Owner';
 
         // Явный запрос детей директории, на которую нет READ — 403;

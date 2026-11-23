@@ -23,9 +23,9 @@ export default class LoggerService implements Logger {
         this.sourceClass = parentClass?.constructor?.name;
 
         // Set the organization, context and app from the environment variables
-        this.organization = configService.get<string>('ORGANIZATION');
-        this.context = configService.get<string>('CONTEXT');
-        this.app = configService.get<string>('APP');
+        this.organization = configService.get<string>('ORGANIZATION') || 'MINGAS_DEFAULT';
+        this.context = configService.get<string>('CONTEXT') || 'SEARCH_DEV_DEFAULT';
+        this.app = configService.get<string>('APP') || 'SEARCH_API_DEFAULT';
     }
 
     public log(level: LogLevel, message: string | Error, data?: LogData, profile?: string) {

@@ -9,12 +9,8 @@ export class GotenbergClient {
     private readonly port: number;
 
     constructor(private readonly config: ConfigService) {
-        this.host = this.config.get<string>('GOTENBERG_HOST');
-        this.port = this.config.get<number>('GOTENBERG_PORT');
-
-        if (!this.host || !this.port) {
-            throw new Error('GOTENBERG_HOST and GOTENBERG_PORT must be defined in the environment variables');
-        }
+        this.host = this.config.getOrThrow<string>('GOTENBERG_HOST');
+        this.port = this.config.getOrThrow<number>('GOTENBERG_PORT');
     }
 
     async convertLibreOffice(form: FormData): Promise<Buffer> {

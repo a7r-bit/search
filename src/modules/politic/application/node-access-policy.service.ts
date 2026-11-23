@@ -63,8 +63,9 @@ export class NodeAccessPolicyService {
 
         const groupsByNode = new Map<string, Set<string>>();
         for (const a of accesses) {
-            if (!groupsByNode.has(a.nodeId)) groupsByNode.set(a.nodeId, new Set());
-            groupsByNode.get(a.nodeId).add(a.groupId);
+            const set = groupsByNode.get(a.nodeId) ?? new Set<string>();
+            set.add(a.groupId);
+            groupsByNode.set(a.nodeId, set);
         }
 
         const userPolicySet = new Set(userPolicies);

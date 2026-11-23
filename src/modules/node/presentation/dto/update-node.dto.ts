@@ -19,5 +19,5 @@ export class UpdateNodeDto {
     @IsOptional()
     @IsString()
     @IsUUID()
-    parentId?: string;
+    parentId?: string | null;
 }

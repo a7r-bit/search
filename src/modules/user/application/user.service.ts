@@ -26,6 +26,10 @@ export class UserService implements UserProvider {
     async findByTubNumber(tabNum: string): Promise<User> {
         const user = await this.userRepository.findByTabNumber(tabNum);
 
+        if (!user) {
+            throw new BadRequestException('Пользователь не найден');
+        }
+
         return user;
     }
 
@@ -44,6 +48,12 @@ export class UserService implements UserProvider {
 
     async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
         const user = await this.userRepository.findOne(id);
+        if (!user) {
+            throw new BadRequestException('Пользователь не найден');
+        }
+        if (!updateUserDto.uidNumber) {
+            throw new BadRequestException('uidNumber не может быть пустым');
+        }
         if (user.uidNumber !== updateUserDto.uidNumber) {
             const isExist = await this.userRepository.findByTabNumber(updateUserDto.uidNumber);
             if (isExist) throw new BadRequestException(`Пользователь с ${updateUserDto.uidNumber} уже существует`);

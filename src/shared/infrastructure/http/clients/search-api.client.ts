@@ -12,11 +12,8 @@ export class SearchApiClient {
     private readonly tenantId: string;
 
     constructor(private readonly config: ConfigService) {
-        this.baseUrl = this.config.get<string>('SEARCH_SERVICE_URL');
-        this.tenantId = this.config.get<string>('SEARCH_TENANT_ID');
-        if (!this.baseUrl || !this.tenantId) {
-            throw new Error('SEARCH_SERVICE_URL and SEARCH_TENANT_ID must be defined in the environment');
-        }
+        this.baseUrl = this.config.getOrThrow<string>('SEARCH_SERVICE_URL');
+        this.tenantId = this.config.getOrThrow<string>('SEARCH_TENANT_ID');
 
         this.client = axios.create({
             baseURL: this.baseUrl,

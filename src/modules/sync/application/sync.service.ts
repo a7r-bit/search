@@ -45,6 +45,10 @@ export class SyncService {
                 departments: (user.departments ?? []).map((group) => ({ externalId: group.id, name: group.name })),
             });
         }
+        return {
+            syncedUsersCount: externalUsers.length,
+            message: 'Users synced successfully',
+        };
     }
 
     async findSyncUsersErrorReason() {

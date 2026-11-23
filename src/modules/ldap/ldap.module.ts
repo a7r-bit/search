@@ -6,14 +6,6 @@ import Logger, { LOGGER_KEY } from '../../shared/infrastructure/logger/domain/lo
 import { LdapUserPayload } from './domain/ldap.user.payload';
 import { LdapConfig } from './domain/config/ldap-config.interface';
 
-function requireEnv<T>(config: ConfigService, key: string): T {
-    const value = config.get<T>(key);
-    if (value === undefined || value === null) {
-        throw new Error(`Environment variable ${key} is required`);
-    }
-    return value;
-}
-
 @Injectable()
 export class LdapStrategy extends PassportStrategy(Strategy, 'ldap') {
     constructor(
@@ -21,13 +13,13 @@ export class LdapStrategy extends PassportStrategy(Strategy, 'ldap') {
         private readonly config: ConfigService,
     ) {
         const ldapConfig: LdapConfig = {
-            host: requireEnv<string>(config, 'LDAP_HOST'),
-            port: requireEnv<number>(config, 'LDAP_PORT'),
-            adminDn: requireEnv<string>(config, 'LDAP_ADMIN_DN'),
-            adminPassword: requireEnv<string>(config, 'LDAP_ADMIN_PASSWORD'),
-            usersDn: requireEnv<string>(config, 'LDAP_USERS_DN'),
-            searchFilter: requireEnv<string>(config, 'LDAP_SEARCH_FILTER'),
-            tlsEnabled: config.get<boolean>('LDAP_TLS_ENABLED', false),
+            host: config.getOrThrow<string>('LDAP_HOST'),
+            port: config.getOrThrow<number>('LDAP_PORT'),
+            adminDn: config.getOrThrow<string>('LDAP_ADMIN_DN'),
+            adminPassword: config.getOrThrow<string>('LDAP_ADMIN_PASSWORD'),
+            usersDn: config.getOrThrow<string>('LDAP_USERS_DN'),
+            searchFilter: config.getOrThrow<string>('LDAP_SEARCH_FILTER'),
+            tlsEnabled: config.getOrThrow<boolean>('LDAP_TLS_ENABLED'),
         };
         super({
             server: {

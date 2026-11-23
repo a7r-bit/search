@@ -23,8 +23,8 @@ export class NodeRepository {
         return created;
     }
 
-    async findById(id: string): Promise<Node> {
-        const node = await this.prisma.node.findUnique({ where: { id } });
+    async findById(id: string): Promise<Node | null> {
+        const node = await this.prisma.node.findFirst({ where: { id } });
         return node;
     }
     async findByIdOrThrow(id: string): Promise<Node> {
@@ -35,7 +35,7 @@ export class NodeRepository {
         return node;
     }
 
-    async update(id: string, dto: UpdateNodeDto): Promise<Node> {
+    async update(id: string, dto: Partial<UpdateNodeDto>): Promise<Node> {
         const updated = await this.prisma.node.update({
             where: { id },
             data: {
@@ -48,7 +48,7 @@ export class NodeRepository {
         return updated;
     }
 
-    async findWithChildren(id: string): Promise<NodeWithChildrens> {
+    async findWithChildren(id: string): Promise<NodeWithChildrens | null> {
         const node = await this.prisma.node.findUnique({ where: { id }, include: { children: true } });
         return node;
     }

@@ -9,12 +9,19 @@ describe('LdapStrategy', () => {
         debug: jest.fn(),
     };
 
-    const buildConfigService = (values: Record<string, unknown>): ConfigService =>
-        ({
-            get: jest.fn((key: string, defaultValue?: unknown) =>
-                Object.prototype.hasOwnProperty.call(values, key) ? values[key] : defaultValue,
-            ),
-        }) as unknown as ConfigService;
+    const buildConfigService = (values: Record<string, unknown>): ConfigService => {
+        const get = jest.fn((key: string, defaultValue?: unknown) =>
+            Object.prototype.hasOwnProperty.call(values, key) ? values[key] : defaultValue,
+        );
+        const getOrThrow = jest.fn((key: string) => {
+            const value = get(key);
+            if (value === undefined || value === null) {
+                throw new Error(`Environment variable ${key} is not set`);
+            }
+            return value;
+        });
+        return { get, getOrThrow } as unknown as ConfigService;
+    };
 
     const fullEnv: Record<string, unknown> = {
         LDAP_HOST: 'ldap.example.com',
@@ -35,7 +42,7 @@ describe('LdapStrategy', () => {
             const values = { ...fullEnv };
             delete values.LDAP_HOST;
             const config = buildConfigService(values);
-            expect(() => new LdapStrategy(loggerMock as any, config)).toThrow(`Environment variable LDAP_HOST is required`);
+            expect(() => new LdapStrategy(loggerMock as any, config)).toThrow(`Environment variable LDAP_HOST is not set`);
         });
 
         describe.each(['LDAP_HOST', 'LDAP_PORT', 'LDAP_ADMIN_DN', 'LDAP_ADMIN_PASSWORD', 'LDAP_USERS_DN', 'LDAP_SEARCH_FILTER'])(
@@ -46,13 +53,13 @@ describe('LdapStrategy', () => {
                     delete values[missingKey];
                     const config = buildConfigService(values);
 
-                    expect(() => new LdapStrategy(loggerMock as any, config)).toThrow(`Environment variable ${missingKey} is required`);
+                    expect(() => new LdapStrategy(loggerMock as any, config)).toThrow(`Environment variable ${missingKey} is not set`);
                 });
 
                 it('бросает ошибку, если значение — null', () => {
                     const config = buildConfigService({ ...fullEnv, [missingKey]: null });
 
-                    expect(() => new LdapStrategy(loggerMock as any, config)).toThrow(`Environment variable ${missingKey} is required`);
+                    expect(() => new LdapStrategy(loggerMock as any, config)).toThrow(`Environment variable ${missingKey} is not set`);
                 });
             },
         );

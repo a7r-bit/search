@@ -13,12 +13,12 @@ export class UserRepository {
         return users;
     }
 
-    async findOne(id: string): Promise<User> {
+    async findOne(id: string): Promise<User | null> {
         const user = await this.prisma.user.findUnique({ where: { id: id }, include: { role: true, politicsGroups: true } });
         return user;
     }
 
-    async findByTabNumber(tabNumber: string): Promise<User> {
+    async findByTabNumber(tabNumber: string): Promise<User | null> {
         const user = await this.prisma.user.findUnique({ where: { uidNumber: tabNumber } });
         return user;
     }
