@@ -8,21 +8,22 @@ import { Node, NodeType } from '@prisma/client';
 import { SortingParam } from '../../../shared/presentation/decorators/sorting-params.decorator';
 import { FILE_STORAGE, FileStorage } from '../../../shared/domain/interfaces/file-storage.interface';
 import { CONVERSION_QUEUE, ConversionQueue } from '../../../shared/domain/interfaces/conversion-queue.interface';
-import { INDEX_WRITER, IndexWriter } from '../../search/domain/index-writer.interface';
 import { SearchIndexPayload } from '../../search/domain/search-payload.interface';
+import { DOCUMENT_VERSION_EVENTS } from '../../../shared/domain/events/document-version-events';
 import { Kind } from '../../search/presentation/dto/search.types';
 import { DocumentVersionRepository } from '../domain/document-version.repository';
 import { normalizeUploadedFileName } from './file-name.util';
 import Logger, { LOGGER_KEY } from '../../../shared/infrastructure/logger/domain/logger';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class DocumentVersionService {
     constructor(
         private readonly documentVersionRepository: DocumentVersionRepository,
-        @Inject(CONVERSION_QUEUE) private readonly conversionQueue: ConversionQueue,
         @Inject(LOGGER_KEY) private readonly logger: Logger,
+        @Inject(CONVERSION_QUEUE) private readonly conversionQueue: ConversionQueue,
         @Inject(FILE_STORAGE) private readonly fileStorage: FileStorage,
-        @Inject(INDEX_WRITER) private readonly indexWriter: IndexWriter,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     // Индексация по версиям: каждая версия — отдельная запись (externalId = version.id),
@@ -38,31 +39,16 @@ export class DocumentVersionService {
         };
     }
 
-    private async indexDocumentVersion(documentVersionId: string, node: Node, fileName: string): Promise<void> {
-        try {
-            await this.indexWriter.index(this.buildIndexPayload(documentVersionId, node, fileName));
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            this.logger.warn(`Не удалось заиндексировать версию ${documentVersionId}: ${message}`);
-        }
+    private indexDocumentVersion(documentVersionId: string, node: Node, fileName: string): void {
+        this.eventEmitter.emit(DOCUMENT_VERSION_EVENTS.CREATED, this.buildIndexPayload(documentVersionId, node, fileName));
     }
 
-    private async updateDocumentVersionIndex(documentVersionId: string, node: Node, fileName: string): Promise<void> {
-        try {
-            await this.indexWriter.update(this.buildIndexPayload(documentVersionId, node, fileName));
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            this.logger.warn(`Не удалось обновить индекс версии ${documentVersionId}: ${message}`);
-        }
+    private updateDocumentVersionIndex(documentVersionId: string, node: Node, fileName: string): void {
+        this.eventEmitter.emit(DOCUMENT_VERSION_EVENTS.UPDATED, this.buildIndexPayload(documentVersionId, node, fileName));
     }
 
-    private async removeDocumentVersionFromIndex(documentVersionId: string): Promise<void> {
-        try {
-            await this.indexWriter.delete({ externalId: documentVersionId, kind: Kind.DOCUMENT });
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            this.logger.warn(`Не удалось удалить версию ${documentVersionId} из индекса: ${message}`);
-        }
+    private removeDocumentVersionFromIndex(documentVersionId: string): void {
+        this.eventEmitter.emit(DOCUMENT_VERSION_EVENTS.DELETED, { externalId: documentVersionId, kind: Kind.DOCUMENT });
     }
 
     async findAll(filterDto?: DocumentVersionFilterDto): Promise<DocumentVersionDto[]> {

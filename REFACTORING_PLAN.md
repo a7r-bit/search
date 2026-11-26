@@ -1,7 +1,7 @@
 # План рефакторинга архитектуры проекта Search
 
 > **Дата создания:** 2025-06-18
-> **Последнее обновление:** 2026-11-19
+> **Последнее обновление:** 2026-11-25
 > **Цели:** Улучшение соответствия требованиям LDAP, полное удаление поискового движка Elasticsearch (реализован как отдельный микросервис), улучшение общей архитектуры и соответствия SOLID
 
 > **Структура кода (важно):** с 2026-11-09 `src/` перестроен в **feature-first DDD** (см. `RESTRUCTURE_PLAN.md`):
@@ -41,9 +41,9 @@
 | Фаза 0    | Подготовка и исправление критических багов | 1–2          | ✅ (FileProvider-баг исправлен, тесты 30/30) |
 | Фаза 1    | Удаление Elasticsearch                     | 3–4          | ✅                                           |
 | Фаза 2    | Улучшение LDAP интеграции                  | 4–5          | 🔄                                           |
-| Фаза 3    | Улучшение общей архитектуры (SOLID)        | 4–5          | 🔄                                           |
+| Фаза 3    | Улучшение общей архитектуры (SOLID)        | 6–8          | 🔄                                           |
 | Фаза 4    | Тестирование и документация                | 2–3          | ⬜                                           |
-| **Итого** |                                            | **14–19**    |                                              |
+| **Итого** |                                            | **16–22**    |                                              |
 
 ---
 
@@ -260,6 +260,48 @@ export interface LdapConfig {
 
 - [ ] `DocumentConversionService` (`shared/infrastructure/bullmq/queues/document-conversion/document-conversion.service.ts`) — привести `Queue` к `Queue<DocumentConversionJobDto>`
 - [ ] Обработчики `onCompleted`/`onFailed` типизировать по `Job<DocumentConversionJobDto>`
+
+### 3.10 Обработка файлов документов — стратегия по типу файла (принципы S и O)
+
+**Задача:** позволять загружать **любые файлы** (без обработки по умолчанию); обработка (конвертация/индексация) — только для отдельных типов (docx → PDF, PDF — извлечение текста).
+
+**Проблема сейчас:**
+- `DocumentConversionJobDto.isPDF: boolean` — «булевый флаг»: каждый новый тип файла = новая ветка условий
+- `DocumentConversionProcessor.process()` одновременно является адаптером очереди и бизнес-логикой: конвертация (Gotenberg), извлечение текста (Pdf), статусы (Prisma), события — нарушение SRP
+- `CustomFileTypeValidator` в `document-version.controller.ts` разрешает только doc/docx/pdf (MIME-regex)
+
+**Дизайн (Strategy):**
+
+```
+Job { kind: FileKind }
+      ▼
+DocumentConversionProcessor (shared/infrastructure/bullmq) — тонкий BullMQ-адаптер
+      ▼
+DocumentProcessingService (modules/document-version/application) — юзкейс: статусы, mediaFile, event
+      ▼
+DocumentProcessingStrategyRegistry — kind → стратегия
+      ├── PdfProcessingStrategy      — без конвертации, извлечение текста
+      ├── DocxProcessingStrategy     — Gotenberg → PDF + извлечение текста
+      └── RawFileProcessingStrategy  — no-op (все остальные типы)
+```
+
+- [ ] 1. `modules/document-version/domain/processing/file-kind.ts` — `enum FileKind { PDF, DOCX, RAW }` + чистая функция `resolveFileKind(ext): FileKind`
+- [ ] 2. `modules/document-version/domain/processing/document-processing-strategy.ts` — интерфейс `DocumentProcessingStrategy` (`kind`, `process(input: ProcessingInput): Promise<ProcessingOutcome>`), где `ProcessingOutcome { convertedKey?; extension?; content? }`
+- [ ] 3. `modules/document-version/application/processing/pdf-processing.strategy.ts` — deps: `FileStorage`, `PdfService`; outcome `{ content }` (mediaFile не меняется)
+- [ ] 4. `modules/document-version/application/processing/docx-processing.strategy.ts` — deps: `FileStorage`, `GotenbergService`, `PdfService`; outcome `{ convertedKey, extension: 'pdf', content }`
+- [ ] 5. `modules/document-version/application/processing/raw-file-processing.strategy.ts` — без зависимостей; outcome `{}`
+- [ ] 6. `modules/document-version/application/processing/document-processing-strategy.registry.ts` — DI-массив стратегий (token) + `resolve(kind)`
+- [ ] 7. `modules/document-version/application/document-processing.service.ts` — юзкейс, вынесенный из процессора: `processJob(input)` (статус → IN_PROGRESS, стратегия, при `convertedKey` — обновить mediaFile, статус DONE/`SKIPPED`, при `content` — эмит `DOCUMENT_VERSION_EVENTS.UPDATED`) и `markFailed(id)`
+- [ ] 8. `DocumentVersionRepository` — именованные методы под юзкейс: `findVersionForProcessing(id)`, `setConversionStatus(id, status)`, `attachConvertedFile(id, { filePath, extension })`
+- [ ] 9. `shared/infrastructure/bullmq/queues/document-conversion/document-conversion.processor.ts` — тонкий адаптер (~15 строк): `process(job) → processingService.processJob(job.data)`, `onFailed → markFailed`; убрать импорты Gotenberg/Pdf/EventEmitter/Prisma
+- [ ] 10. `document-conversion-job.dto.ts` — `isPDF: boolean` → `kind: FileKind`; `DocumentVersionService.create()` — `resolveFileKind(ext)`
+- [ ] 11. `modules/document-version/presentation/document-version.controller.ts` — убрать MIME-regex `CustomFileTypeValidator` (оставить `MaxFileSizeValidator`)
+- [ ] 12. Prisma-миграция: `ConversionStatus += SKIPPED` (`prisma/scheme/enums.prisma`)
+
+**Подводные камни:**
+- `.doc` (application/msword) сейчас разрешён валидатором, но Gotenberg конвертирует только .docx — решить на шаге 1: маппить `.doc` → `RAW` или отклонять на входе
+- Jobs со старым payload (`isPDF`) в очереди — слить очередь перед деплоем
+- Порядок коммитов: 1–2 (domain) → 3–6 (стратегии + реестр) → 7–9 (сервис + репозиторий + процессор) → 10–12 (payload, контроллер, миграция). Первые три блока — рефакторинг без изменения поведения; последние — фича
 
 ---
 

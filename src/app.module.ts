@@ -28,9 +28,11 @@ import { UserService } from './modules/user/application/user.service';
 import { ROLE_RESOLVER } from './shared/domain/interfaces/role-resolver.interface';
 import { TOKEN_VERIFIER } from './shared/domain/interfaces/token-verifier.interface';
 import { USER_PROVIDER } from './shared/domain/interfaces/user-provider.interface';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
     imports: [
+        EventEmitterModule.forRoot(),
         LoggerModule,
         NodeModule,
         ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),

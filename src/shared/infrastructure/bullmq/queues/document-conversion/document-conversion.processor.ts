@@ -1,14 +1,15 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { GotenbergService } from '../../../../../modules/gotenberg/application/gotenberg.service';
 import { PdfService } from '../../../../../modules/pdf/application/pdf.service';
 import { DocumentConversionJobDto } from './dto/document-conversion-job.dto';
 import path from 'path';
-import { LOGGER_KEY } from '../../../logger/domain/logger';
-import { INDEX_WRITER, IndexWriter } from '../../../../../modules/search/domain/index-writer.interface';
+import Logger, { LOGGER_KEY } from '../../../logger/domain/logger';
 import { Kind } from '../../../../../modules/search/presentation/dto/search.types';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DOCUMENT_VERSION_EVENTS } from '../../../../domain/events/document-version-events';
 import { FILE_STORAGE, FileStorage } from '../../../../domain/interfaces/file-storage.interface';
 
 @Processor('documentConversion')
@@ -19,7 +20,7 @@ export class DocumentConversionProcessor extends WorkerHost {
         private readonly pdfService: PdfService,
         @Inject(FILE_STORAGE) private readonly fileStorage: FileStorage,
         @Inject(LOGGER_KEY) private logger: Logger,
-        @Inject(INDEX_WRITER) private readonly indexWriter: IndexWriter,
+        private readonly eventEmitter: EventEmitter2,
     ) {
         super();
     }
@@ -53,9 +54,9 @@ export class DocumentConversionProcessor extends WorkerHost {
             data: { conversionStatus: 'DONE' },
         });
 
-        this.logger.log(`🧧Файл для конвертации на пути ${mediaFile.filePath}`);
+        this.logger.info(`🧧Файл для конвертации на пути ${mediaFile.filePath}`);
 
-        this.logger.log(`🤞 Документ версии ${documentVersionId} успешно конвертирован`);
+        this.logger.info(`🤞 Документ версии ${documentVersionId} успешно конвертирован`);
 
         await this.indexConvertedDocument(documentVersionId, pdfBuffer);
     }
@@ -79,7 +80,7 @@ export class DocumentConversionProcessor extends WorkerHost {
                 this.logger.warn(`Не удалось извлечь текст из PDF версии ${documentVersionId}: ${message}`);
             }
 
-            await this.indexWriter.update({
+            this.eventEmitter.emit(DOCUMENT_VERSION_EVENTS.UPDATED, {
                 externalId: documentVersion.id,
                 kind: Kind.DOCUMENT,
                 title: documentVersion.mediaFile?.fileName ?? node.name,
@@ -95,12 +96,12 @@ export class DocumentConversionProcessor extends WorkerHost {
 
     @OnWorkerEvent('completed')
     onCompleted(job: Job<DocumentConversionJobDto>) {
-        this.logger.log(`✔ Job ${job.data.documentVersionId} выполнена`);
+        this.logger.info(`✔ Job ${job.data.documentVersionId} выполнена`);
     }
 
     @OnWorkerEvent('failed')
     async onFailed(job: Job<DocumentConversionJobDto>, err: Error) {
-        this.logger.error(`🧨 Job ${job.data.documentVersionId} завершилась ошибкой`, err.stack || err.message);
+        this.logger.error(`🧨 Job ${job.data.documentVersionId} завершилась ошибкой`, { error: err });
 
         await this.prisma.documentVersion.update({
             where: { id: job.data.documentVersionId },

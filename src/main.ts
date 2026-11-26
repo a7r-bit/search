@@ -20,9 +20,8 @@ async function bootstrap() {
     });
     await app.startAllMicroservices();
 
-    // app.setGlobalPrefix('api');
     app.setGlobalPrefix('api', {
-        exclude: [{ path: 'api/{*path}', method: RequestMethod.ALL }], // или 'api/{*path}'
+        exclude: [{ path: 'api/{*path}', method: RequestMethod.ALL }], 
     });
 
     app.useGlobalPipes(new ValidationPipe({}));

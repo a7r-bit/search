@@ -96,8 +96,21 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
+      "node_modules/@nestjs/event-emitter/.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "module": "commonjs",
+            "moduleResolution": "node",
+            "ignoreDeprecations": "6.0"
+          }
+        }
+      ],
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "transformIgnorePatterns": [
+      "node_modules/(?!@nestjs/event-emitter/)"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
