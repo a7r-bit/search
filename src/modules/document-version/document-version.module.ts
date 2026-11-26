@@ -14,6 +14,8 @@ import { DocxProcessingStrategy } from './application/processing/docx-processing
 import { RawProcessingStrategy } from './application/processing/raw-processing.strategy';
 import { DocumentProcessingStrategyRegistry, PROCESSING_STRATEGIES } from './application/processing/document-processing-strategy';
 import { DocumentProcessingStrategy } from './domain/processing/document-processing-strategy';
+import { DocumentProcessingService } from './application/document-processing.service';
+import { DocumentConversionProcessor } from '../../shared/infrastructure/bullmq/queues/document-conversion/document-conversion.processor';
 
 @Module({
     imports: [BullmqModule, S3Module, SearchModule, GotenbergModule, PdfModule],
@@ -31,6 +33,8 @@ import { DocumentProcessingStrategy } from './domain/processing/document-process
             inject: [PdfProcessingStrategy, DocxProcessingStrategy, RawProcessingStrategy],
         },
         DocumentProcessingStrategyRegistry,
+        DocumentProcessingService,
+        DocumentConversionProcessor,
     ],
 
     exports: [DocumentVersionService],

@@ -8,6 +8,7 @@ enum ConversionStatus {
   IN_PROGRESS
   DONE
   FAILED
+  SKIPPED
 }
 
 enum NodePermissionType {

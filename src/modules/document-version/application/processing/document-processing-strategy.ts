@@ -13,7 +13,7 @@ export class DocumentProcessingStrategyRegistry {
         }
     }
 
-    resolbe(kind: FileKind): DocumentProcessingStrategy {
+    resolve(kind: FileKind): DocumentProcessingStrategy {
         const strategy = this.byKind.get(kind);
         if (!strategy) {
             throw new Error(`Processing strategy not found for kind: ${kind}`);

@@ -149,9 +149,9 @@ export class DocumentVersionController {
         @UploadedFile(
             new ParseFilePipe({
                 validators: [
-                    new CustomFileTypeValidator(
-                        /(application\/msword|application\/vnd.openxmlformats-officedocument.wordprocessingml.document|application\/pdf)$/,
-                    ),
+                    // new CustomFileTypeValidator(
+                    //     /(application\/msword|application\/vnd.openxmlformats-officedocument.wordprocessingml.document|application\/pdf)$/,
+                    // ),
                     new MaxFileSizeValidator({
                         maxSize: 1024 * 1024 * 30,
                         message: `Размер файла не может превышать 30МБ`,

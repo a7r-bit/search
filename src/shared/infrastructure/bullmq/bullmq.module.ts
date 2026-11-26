@@ -34,12 +34,8 @@ import { S3Module } from '../s3/s3.module';
             },
         }),
         ConfigModule,
-        GotenbergModule,
-        PdfModule,
-        S3Module,
-        SearchModule,
     ],
-    providers: [DocumentConversionProcessor, DocumentConversionService],
+    providers: [DocumentConversionService],
     exports: [DocumentConversionService],
 })
 export class BullmqModule {}

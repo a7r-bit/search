@@ -4,6 +4,7 @@ import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.serv
 import { SortingParam } from '../../../shared/presentation/decorators/sorting-params.decorator';
 
 export type DocumentVersionWithMedia = DocumentVersion & { mediaFile: MediaFile | null };
+export type DocumentVersionWithNodeAndMedia = DocumentVersionWithMedia & { node: Node };
 
 export interface DocumentVersionFilter {
     fileName?: string;
@@ -20,6 +21,37 @@ export class DocumentVersionRepository {
     }
 
     // --- чтение: версии ---
+
+    async findVersionForProcessing(id: string): Promise<DocumentVersionWithNodeAndMedia | null> {
+        return await this.prisma.documentVersion.findFirst({
+            where: {
+                id: id,
+            },
+            include: {
+                node: true,
+                mediaFile: true,
+            },
+        });
+    }
+
+    async setConversionStatus(id: string, status: ConversionStatus): Promise<DocumentVersion> {
+        return await this.prisma.documentVersion.update({
+            where: { id: id },
+            data: { conversionStatus: status },
+        });
+    }
+
+    async attachConvertedFile(id: string, { filePath, extention }: { filePath: string; extention: string }): Promise<DocumentVersion> {
+        return await this.prisma.documentVersion.update({
+            where: { id: id },
+            data: {
+                mediaFile: {
+                    update: { filePath, extention },
+                },
+            },
+        });
+    }
+
     async findMany(filter?: DocumentVersionFilter): Promise<DocumentVersionWithMedia[]> {
         return await this.prisma.documentVersion.findMany({
             where: {

@@ -1,5 +1,7 @@
+import { FileKind } from '../../../../../domain/processing/file-kind';
+
 export class DocumentConversionJobDto {
     documentVersionId!: string;
     key!: string;
-    isPDF!: boolean;
+    kind!: FileKind;
 }

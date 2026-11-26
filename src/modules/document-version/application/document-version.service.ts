@@ -15,6 +15,7 @@ import { DocumentVersionRepository } from '../domain/document-version.repository
 import { normalizeUploadedFileName } from './file-name.util';
 import Logger, { LOGGER_KEY } from '../../../shared/infrastructure/logger/domain/logger';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { resolveFileKind } from '../../../shared/domain/processing/file-kind';
 
 @Injectable()
 export class DocumentVersionService {
@@ -85,7 +86,7 @@ export class DocumentVersionService {
         const normalizedFileName = normalizeUploadedFileName(file.originalname);
         const ext = path.extname(normalizedFileName).toLocaleLowerCase();
 
-        const isPDF = ext == '.pdf';
+        const kind = resolveFileKind(ext);
         const { key } = await this.fileStorage.uploadFile(file, 'original');
         const documentVersion = await this.documentVersionRepository.createVersion(nodeId, {
             filePath: key,
@@ -93,7 +94,7 @@ export class DocumentVersionService {
             extention: ext,
         });
 
-        await this.conversionQueue.addConversionJob({ documentVersionId: documentVersion.id, key: key, isPDF });
+        await this.conversionQueue.addConversionJob({ documentVersionId: documentVersion.id, key: key, kind: kind });
         await this.indexDocumentVersion(documentVersion.id, node, path.basename(normalizedFileName));
 
         return new DocumentVersionDto(documentVersion);
