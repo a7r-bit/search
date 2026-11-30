@@ -1,4 +1,4 @@
-import { NodePermissionType } from '@prisma/client';
+import { NodePermissionType } from '../../../../../src/generated/client';
 import { NodeDto } from './node.dto';
 import { NodeWithPermissionsDto } from './node-with-permissions.dto';
 

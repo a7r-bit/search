@@ -6,7 +6,7 @@ import { NodeRepository } from '../domain/node.repository';
 import { NodeTreeRepository } from '../domain/node-tree.repository';
 import { DocumentVersionService } from '../../document-version/application/document-version.service';
 import { PermissionResolverService } from '../../../shared/application/permission/permission-resolver.service';
-import { NodePermissionType, NodeType } from '@prisma/client';
+import { NodePermissionType, NodeType } from '../../../../src/generated/client';
 import { RequestUser } from '../../../shared/domain/types/request-user';
 
 describe('NodeService', () => {

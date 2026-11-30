@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { ConversionStatus } from '@prisma/client';
+import { ConversionStatus } from '../../../../../src/generated/client';
 
 export class DocumentVersionFilterDto {
     @ApiPropertyOptional({

@@ -1,4 +1,4 @@
-import { Node } from '@prisma/client';
+import { Node } from '../../../../../src/generated/client';
 import { NodeDto } from './node.dto';
 
 export function toNodeDto(n: Node): NodeDto {

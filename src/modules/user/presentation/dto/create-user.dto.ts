@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, IsArray, IsOptional } from 'class-validator';
-import { Role } from '@prisma/client';
+import { Role } from '../../../../../src/generated/client';
 
 export class CreateUserDto {
     @IsString()
