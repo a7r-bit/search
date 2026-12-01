@@ -1,4 +1,5 @@
 const path = require('path');
+const webpack = require('webpack');
 const CopyPlugin = require('copy-webpack-plugin');
 
 module.exports = {
@@ -12,6 +13,12 @@ module.exports = {
     optimization: { minimize: false },
 
     devtool: false,
+
+    // Nest CLI по умолчанию подмешивает externals: [nodeExternals()]
+    // (поверхностное слияние defaultOptions и этого конфига). Пустой массив =
+    // полный бандл в dist/main.js, иначе в контейнере без node_modules
+    // падает require('@nestjs/core').
+    externals: [],
 
     resolve: {
         extensions: ['.ts', '.js'],
@@ -33,6 +40,15 @@ module.exports = {
                     to: 'modules/file-provider/protos/[name][ext]',
                 },
             ],
+        }),
+        // NestJS лениво требует опциональные транспорты/peers, которые не
+        // установлены (kafkajs, mqtt, nats, amqplib, amqp-connection-manager,
+        // @nestjs/websockets/socket-module, class-transformer/storage).
+        // В полном бандле их require ломает сборку — заменяем пустым модулем
+        // (то же делает IgnorePlugin из дефолтов Nest CLI).
+        new webpack.IgnorePlugin({
+            resourceRegExp:
+                /^(kafkajs|mqtt|nats|amqplib|amqp-connection-manager|@nestjs\/websockets\/socket-module|class-transformer\/storage)$/,
         }),
     ],
 
