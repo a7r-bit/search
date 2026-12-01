@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
-import { NodeType } from '@prisma/client';
+import { NodeType } from '../../../../generated/client';
 
 export class ListNodesQueryDto {
     @ApiPropertyOptional({ description: 'Node Id родительской Node' })

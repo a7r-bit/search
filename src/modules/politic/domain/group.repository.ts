@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
-import { Group, NodePermissionType } from '@prisma/client';
+import { Group, NodePermissionType } from '../../../generated/client';
 
 @Injectable()
 export class GroupRepository {

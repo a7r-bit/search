@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MediaFile } from '@prisma/client';
+import { MediaFile } from '../../../../generated/client';
 
 export class MediaFileDto {
     constructor(mediaFile: MediaFile) {

@@ -5,6 +5,8 @@ model Group {
 
   access NodeAccess[]
   users  User[]
+  controlCopiesAsDeveloper ControlCopyDeveloperGroup[] @relation("ControlCopyDeveloper")
+  controlCopiesAsApplicable ControlCopyApplicableGroup[] @relation("ControlCopyApplicable")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

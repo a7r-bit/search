@@ -3,7 +3,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable }
 import { AppRole } from '../../domain/constants';
 import { RequestUser } from '../../domain/types/request-user';
 import { PermissionResolverService } from '../../application/permission/permission-resolver.service';
-import { NodePermissionType } from '@prisma/client';
+import { NodePermissionType } from '../../../generated/client';
 import Logger, { LOGGER_KEY } from '../../infrastructure/logger/domain/logger';
 
 @Injectable()

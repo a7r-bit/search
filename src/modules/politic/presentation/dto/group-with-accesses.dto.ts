@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { NodePermissionType } from '@prisma/client';
+import { NodePermissionType } from '../../../../generated/client';
 import { GroupDTO } from '../../../../shared/domain/types/group-dto';
 
 export class GroupWithAccessesDTO extends GroupDTO {

@@ -8,7 +8,7 @@ import { UpdateNodeDto } from '../presentation/dto/update-node.dto';
 import { NodeRepository } from '../domain/node.repository';
 import { NodeTreeRepository } from '../domain/node-tree.repository';
 import { NodeTreeService } from './node-tree.service';
-import { NodePermissionType, NodeType } from '@prisma/client';
+import { NodePermissionType, NodeType } from '../../../generated/client';
 import { RequestUser } from '../../../shared/domain/types/request-user';
 import { SortingParam } from '../../../shared/presentation/decorators/sorting-params.decorator';
 import { TreeItemDto } from '../presentation/dto/tree-item.dto';

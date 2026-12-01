@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from '../presentation/dto/create-user.dto';
 import { UpdateUserDto } from '../presentation/dto/update-user.dto';
-import { User } from '@prisma/client';
+import { User } from '../../../generated/client';
 import { UserRepository } from '../domain/user.repository';
 import { UserProvider } from '../../../shared/domain/interfaces/user-provider.interface';
 

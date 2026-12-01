@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ExternalUserPayload } from '../domain/dto/external-user.dto';
-import { Role, User } from '@prisma/client';
+import { Role, User } from '../../../generated/client';
 import { UserRepository } from '../../user/domain/user.repository';
 
 @Injectable()

@@ -1,0 +1,57 @@
+model ControlCopy {
+    id String @id @default(uuid()) @db.Uuid
+
+    documentVersionId String? @unique @map("document_version_id") @db.Uuid
+    documentVersion DocumentVersion? @relation(fields: [documentVersionId], references: [id], onDelete: Cascade)
+
+    // Поля описания
+    designation String // Обозначение контрольного экземпляра
+    title String // Наименование документа
+    amendments String? // Изменения
+    approvalDate DateTime @map("approval_date") // Дата утверждения
+    plannedReviewDate DateTime? @map("planned_review_date") // Плановый срок пересмотра ЛПА
+
+    // Подразделения — списки (несколько на КЭ)
+    developerGroups ControlCopyDeveloperGroup[]
+    applicableGroups ControlCopyApplicableGroup[]
+
+    // Файл приказа об аннулировании (один на КЭ)
+    annulmentDate DateTime? @map("annulment_date") // Дата аннулирования (приказ)
+    annulmentOrderFileId String? @unique @map("annulment_order_file_id") @db.Uuid
+    annulmentOrderFile MediaFile? @relation("ControlCopyOrderFile", fields: [annulmentOrderFileId], references: [id], onDelete: SetNull)
+
+    // Сам файл контрольного экземпляра (один на КЭ)
+    controlCopyFileId String? @unique @map("control_copy_file_id") @db.Uuid
+    controlCopyFile MediaFile? @relation("ControlCopyFile", fields: [controlCopyFileId], references: [id], onDelete: SetNull)
+
+    // Эталонный файл (на основе которого разрабатывался КЭ)
+    standardFileId String? @unique @map("standard_file_id") @db.Uuid
+    standardFile MediaFile? @relation("ControlCopyStandardFile", fields: [standardFileId], references: [id], onDelete: SetNull)
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@map("control_copies")
+}
+
+// КЭ → разработчики (список подразделений)
+model ControlCopyDeveloperGroup {
+    controlCopyId String @map("control_copy_id") @db.Uuid
+    controlCopy ControlCopy @relation(fields: [controlCopyId], references: [id], onDelete: Cascade)
+    groupId String @map("group_id") @db.Uuid
+    group Group @relation("ControlCopyDeveloper", fields: [groupId], references: [id], onDelete: Cascade)
+
+    @@id([controlCopyId, groupId])
+    @@map("control_copy_developer_groups")
+}
+
+// КЭ → подразделения, на которые распространяется действие ЛПА (список)
+model ControlCopyApplicableGroup {
+    controlCopyId String @map("control_copy_id") @db.Uuid
+    controlCopy ControlCopy @relation(fields: [controlCopyId], references: [id], onDelete: Cascade)
+    groupId String @map("group_id") @db.Uuid
+    group Group @relation("ControlCopyApplicable", fields: [groupId], references: [id], onDelete: Cascade)
+
+    @@id([controlCopyId, groupId])
+    @@map("control_copy_applicable_groups")
+}
