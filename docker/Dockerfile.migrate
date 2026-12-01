@@ -2,8 +2,9 @@ FROM dockerhub.mingas.by/node:22-slim
 
 WORKDIR /app
 
-RUN npm install prisma@6.19.3 && npm cache clean --force
+RUN npm install prisma@7.10.1 dotenv && npm cache clean --force
 
 COPY prisma ./prisma
+COPY prisma.config.ts ./prisma.config.ts
 
-CMD ["npx", "prisma", "migrate", "deploy", "--schema=prisma/scheme"]
+CMD ["npx", "prisma", "migrate", "deploy"]
