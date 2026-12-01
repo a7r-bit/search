@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { NodePermissionType } from '../../../../../src/generated/client';
+import { NodePermissionType } from '../../../../generated/client';
 import { Type } from 'class-transformer';
 import { ArrayNotEmpty, IsArray, IsEnum, IsUUID, ValidateNested } from 'class-validator';
 

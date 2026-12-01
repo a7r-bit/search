@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { NodeType } from '../../../../../src/generated/client';
+import { NodeType } from '../../../../generated/client';
 import { IsOptional, IsString } from 'class-validator';
 
 export class FindNodeDto {

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ConversionStatus, DocumentVersion, MediaFile, Node, Prisma } from '../../../../src/generated/client';
+import { ConversionStatus, DocumentVersion, MediaFile, Node, Prisma } from '../../../generated/client';
 import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
 import { SortingParam } from '../../../shared/presentation/decorators/sorting-params.decorator';
 

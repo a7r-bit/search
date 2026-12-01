@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NodeTreeRepository } from './node-tree.repository';
 import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
-import { NodeType } from '../../../../src/generated/client';
+import { NodeType } from '../../../generated/client';
 
 describe('NodeTreeRepository', () => {
     let repository: NodeTreeRepository;

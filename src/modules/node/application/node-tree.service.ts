@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { NodeType } from '../../../../src/generated/client';
+import { NodeType } from '../../../generated/client';
 import { NodeTreeRepository } from '../domain/node-tree.repository';
 
 @Injectable()

@@ -1,4 +1,4 @@
-import { NodePermissionType } from '../../../../../src/generated/client';
+import { NodePermissionType } from '../../../../generated/client';
 import { NodeDto } from './node.dto';
 import { NodeWithPermissionsDto } from './node-with-permissions.dto';
 

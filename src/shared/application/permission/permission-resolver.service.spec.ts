@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NodePermissionType } from '../../../../src/generated/client';
+import { NodePermissionType } from '../../../generated/client';
 import { PermissionResolverService } from './permission-resolver.service';
 import { NodeTreeRepository } from '../../../modules/node/domain/node-tree.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';

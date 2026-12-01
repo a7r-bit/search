@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NodeTreeService } from './node-tree.service';
 import { NodeTreeRepository } from '../domain/node-tree.repository';
-import { NodeType } from '../../../../src/generated/client';
+import { NodeType } from '../../../generated/client';
 
 describe('NodeTreeService', () => {
     let service: NodeTreeService;

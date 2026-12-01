@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { MediaFileDto } from './media-file.dto';
-import { ConversionStatus, Prisma } from '../../../../../src/generated/client';
+import { ConversionStatus, Prisma } from '../../../../generated/client';
 
 type DocumentVersionWithFile = Prisma.DocumentVersionGetPayload<{
     include: { mediaFile: true };

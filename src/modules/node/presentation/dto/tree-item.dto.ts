@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ConversionStatus, NodePermissionType } from '../../../../../src/generated/client';
+import { ConversionStatus, NodePermissionType } from '../../../../generated/client';
 
 export class TreeDocumentDto {
     @ApiProperty({ description: 'ID последней версии документа', format: 'uuid' })

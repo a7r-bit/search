@@ -4,7 +4,7 @@ import { CreateNodeDto } from '../presentation/dto/create-node.dto';
 import { ListNodesQueryDto } from '../presentation/dto/list-nodes.query';
 import { UpdateNodeDto } from '../presentation/dto/update-node.dto';
 import { NodeWithChildrens } from '../presentation/dto/node.dto';
-import { Node, NodeType, Prisma } from '../../../../src/generated/client';
+import { Node, NodeType, Prisma } from '../../../generated/client';
 import { SortingParam } from '../../../shared/presentation/decorators/sorting-params.decorator';
 
 @Injectable()

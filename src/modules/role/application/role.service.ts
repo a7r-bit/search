@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
-import { Role } from '../../../../src/generated/client';
+import { Role } from '../../../generated/client';
 import { RoleResolver } from '../../../shared/domain/interfaces/role-resolver.interface';
 
 @Injectable()

@@ -1,4 +1,4 @@
-import { Group } from '../../../../../src/generated/client';
+import { Group } from '../../../../generated/client';
 import { GroupDTO } from '../../../../shared/domain/types/group-dto';
 
 export function toGroupDTO(n: Group): GroupDTO {

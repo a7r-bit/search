@@ -4,7 +4,7 @@ import { UpdateDocumentVersionDto } from '../presentation/dto/update-document-ve
 import path from 'path';
 import { DocumentVersionDto } from '../presentation/dto/document-version.dto';
 import { DocumentVersionFilterDto } from '../presentation/dto/document_version_filter_dto ';
-import { Node, NodeType } from '../../../../src/generated/client';
+import { Node, NodeType } from '../../../generated/client';
 import { SortingParam } from '../../../shared/presentation/decorators/sorting-params.decorator';
 import { FILE_STORAGE, FileStorage } from '../../../shared/domain/interfaces/file-storage.interface';
 import { CONVERSION_QUEUE, ConversionQueue } from '../../../shared/domain/interfaces/conversion-queue.interface';

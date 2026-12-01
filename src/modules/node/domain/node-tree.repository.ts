@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/infrastructure/prisma/prisma.service';
-import { NodeType } from '../../../../src/generated/client';
+import { NodeType } from '../../../generated/client';
 import { PathPart } from '../../../shared/domain/types/path-part.dto';
 
 @Injectable()

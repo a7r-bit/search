@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { NodeType } from '../../../../../src/generated/client';
+import { NodeType } from '../../../../generated/client';
 
 export class NodeDto {
     @ApiProperty()
