@@ -19,6 +19,8 @@ RUN npm run build
 
 FROM dockerhub.mingas.by/node:22-slim AS runner
 
+WORKDIR /app
+
 COPY --from=builder /app/dist /app/dist
 
 EXPOSE 3000
