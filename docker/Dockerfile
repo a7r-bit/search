@@ -6,7 +6,9 @@ COPY package*.json ./
 COPY prisma.config.ts ./
 COPY prisma ./prisma
 
-ENV DATABASE_URL=""
+# Непустая заглушка: env() в prisma.config.ts падает на пустой строке
+# (PrismaConfigEnvError). generate в БД не ходит — значение произвольное.
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
 
 RUN npm ci
 
