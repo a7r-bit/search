@@ -1,8 +1,8 @@
 model ControlCopy {
     id String @id @default(uuid()) @db.Uuid
 
-    documentVersionId String? @unique @map("document_version_id") @db.Uuid
-    documentVersion DocumentVersion? @relation(fields: [documentVersionId], references: [id], onDelete: Cascade)
+    documentVersionId String @map("document_version_id") @db.Uuid
+    documentVersion DocumentVersion @relation(fields: [documentVersionId], references: [id], onDelete: Cascade)
 
     // Поля описания
     designation String // Обозначение контрольного экземпляра
@@ -19,10 +19,6 @@ model ControlCopy {
     annulmentDate DateTime? @map("annulment_date") // Дата аннулирования (приказ)
     annulmentOrderFileId String? @unique @map("annulment_order_file_id") @db.Uuid
     annulmentOrderFile MediaFile? @relation("ControlCopyOrderFile", fields: [annulmentOrderFileId], references: [id], onDelete: SetNull)
-
-    // Сам файл контрольного экземпляра (один на КЭ)
-    controlCopyFileId String? @unique @map("control_copy_file_id") @db.Uuid
-    controlCopyFile MediaFile? @relation("ControlCopyFile", fields: [controlCopyFileId], references: [id], onDelete: SetNull)
 
     // Эталонный файл (на основе которого разрабатывался КЭ)
     standardFileId String? @unique @map("standard_file_id") @db.Uuid

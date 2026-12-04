@@ -8,16 +8,10 @@ module.exports = {
     target: 'node',
     mode: 'production',
 
-    // Бэкенд: без минификации — Nest пишет в логи constructor.name,
-    // а Swagger строит схемы по именам классов (иначе "a", "c", "s" + Duplicate DTO)
     optimization: { minimize: false },
 
     devtool: false,
 
-    // Nest CLI по умолчанию подмешивает externals: [nodeExternals()]
-    // (поверхностное слияние defaultOptions и этого конфига). Пустой массив =
-    // полный бандл в dist/main.js, иначе в контейнере без node_modules
-    // падает require('@nestjs/core').
     externals: [],
 
     resolve: {
@@ -29,7 +23,20 @@ module.exports = {
     },
 
     module: {
-        rules: [{ test: /\.ts$/, use: 'ts-loader', exclude: /node_modules/ }],
+        rules: [
+            {
+                test: /\.ts$/,
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        getCustomTransformers: (program) => ({
+                            before: [require('@nestjs/swagger/plugin').before({}, program)],
+                        }),
+                    },
+                },
+                exclude: /node_modules/,
+            },
+        ],
     },
 
     plugins: [
@@ -38,6 +45,14 @@ module.exports = {
                 {
                     from: 'src/modules/file-provider/protos/*.proto',
                     to: 'modules/file-provider/protos/[name][ext]',
+                },
+                // @nestjs/swagger раздаёт UI-ассеты из __dirname пакета swagger-ui-dist
+                // (absolute-path.js). В бандле __dirname = dist/, поэтому файлы нужно
+                // положить в корень dist — иначе /docs/* → 404.
+
+                {
+                    from: 'node_modules/swagger-ui-dist/{swagger-ui-bundle.js,swagger-ui.css,swagger-ui-standalone-preset.js,favicon-16x16.png,favicon-32x32.png,oauth2-redirect.html}',
+                    to: 'swagger-assets/[name][ext]',
                 },
             ],
         }),

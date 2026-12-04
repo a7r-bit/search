@@ -29,6 +29,8 @@ import { ROLE_RESOLVER } from './shared/domain/interfaces/role-resolver.interfac
 import { TOKEN_VERIFIER } from './shared/domain/interfaces/token-verifier.interface';
 import { USER_PROVIDER } from './shared/domain/interfaces/user-provider.interface';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ControlCopyModule } from './modules/control-copy/control-copy.module';
+import { MediaFileModule } from './modules/media-file/media-file.module';
 
 @Module({
     imports: [
@@ -48,6 +50,8 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
         FileProviderModule,
         SyncModule,
         TokenModule,
+        ControlCopyModule,
+        MediaFileModule,
         ContextModule,
         HttpInfrastructureModule,
         UserProvisioningModule,

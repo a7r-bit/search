@@ -5,9 +5,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { join } from 'path';
 import NestjsLoggerServiceAdapter from './shared/infrastructure/logger/infrastructure/winston/nestjs/nestjsLoggerServiceAdapter';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule );
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
     app.useLogger(app.get(NestjsLoggerServiceAdapter));
 
     app.connectMicroservice<MicroserviceOptions>({
@@ -21,12 +22,16 @@ async function bootstrap() {
     await app.startAllMicroservices();
 
     app.setGlobalPrefix('api', {
-        exclude: [{ path: 'api/{*path}', method: RequestMethod.ALL }], 
+        exclude: [{ path: 'api/{*path}', method: RequestMethod.ALL }],
     });
 
     app.useGlobalPipes(new ValidationPipe({}));
 
     app.enableCors();
+
+    app.useStaticAssets(join(__dirname, 'swagger-assets'), {
+        prefix: '/swagger-assets/',
+    });
 
     const config = new DocumentBuilder()
         .setTitle('Search API')
@@ -44,7 +49,12 @@ async function bootstrap() {
 
     const document = SwaggerModule.createDocument(app, config);
 
-    SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: '/docs-json' });
+    SwaggerModule.setup('docs', app, document, {
+        jsonDocumentUrl: '/docs-json',
+        customCssUrl: '/swagger-assets/swagger-ui.css',
+        customJs: ['/swagger-assets/swagger-ui-bundle.js', '/swagger-assets/swagger-ui-standalone-preset.js'],
+        customfavIcon: '/swagger-assets/favicon-32x32.png',
+    });
 
     await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }

@@ -4,6 +4,7 @@
     "sourceRoot": "src",
     "compilerOptions": {
         "builder": "webpack",
-        "deleteOutDir": true
+        "deleteOutDir": true,
+        "plugins": ["@nestjs/swagger"]
     }
 }

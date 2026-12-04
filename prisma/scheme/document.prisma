@@ -9,7 +9,7 @@ model DocumentVersion {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  controlCopy ControlCopy?
+  controlCopy ControlCopy[]
 
   @@unique([version, nodeId])
   @@map("document_versions")
@@ -22,11 +22,7 @@ model MediaFile {
   extention         String
   documentVersionId String?          @unique @map("document_version_id") @db.Uuid
   documentVersion   DocumentVersion? @relation(fields: [documentVersionId], references: [id], onDelete: Cascade)
-  controlCopyId     String?          @unique @map("control_copy_id") @db.Uuid
   controlCopy       ControlCopy?     @relation("ControlCopyOrderFile")
-  controlCopyFileId String?          @unique @map("control_copy_file_id") @db.Uuid
-  controlCopyFile   ControlCopy?     @relation("ControlCopyFile")
-  standardFileId    String?          @unique @map("standard_file_id") @db.Uuid
   standardFile      ControlCopy?     @relation("ControlCopyStandardFile")
 
   createdAt DateTime @default(now()) @map("created_at")

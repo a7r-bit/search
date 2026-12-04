@@ -10,6 +10,6 @@ import { GroupRepository } from './domain/group.repository';
     imports: [EmployeesParserModule, NodeInfrastructureModule],
     controllers: [PoliticController],
     providers: [GroupService, NodeAccessPolicyService, GroupRepository],
-    exports: [GroupService, NodeAccessPolicyService],
+    exports: [GroupService, NodeAccessPolicyService, GroupRepository],
 })
 export class PoliticModule {}
